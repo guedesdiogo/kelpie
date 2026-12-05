@@ -38,7 +38,7 @@ At the start of every story, before writing its plan, check how these projects s
 - Issue titles: `[Epic N] <theme>`, `[Story N.M] <deliverable>` as a sub-issue of its epic, `[Decision N.M] <topic>` (closed by a merged ADR in `docs/adr/`), `[Follow-up N.M] <subject>`; ad-hoc issues carry no prefix.
 - Labels: one of `type:epic`, `type:story`, `type:follow-up` or `type:decision` per issue; `epic:N` on everything that belongs to an epic; `security` when the change touches authentication, authorization, secrets or personal data.
 - Issue body sections: Context, Goal, Out of scope, Plan, Acceptance criteria, Planned verification, Risks and rollback.
-- Pull requests: one `Closes #N` line per story and a **Verification** section: residuals first, then what ran with real numbers, then what did not run and why. The same verification goes as a comment on the issue.
+- Pull requests: one `Closes #N` line per story and a **Verification** section: residuals first, then what ran with real numbers, then what did not run and why, then the risk and how to undo. The same verification goes as a comment on the issue.
 - Turn on Claude Code's CI **Auto-fix** for every pull request as soon as you open it. Then the session that opened it is woken to fix a CI failure, a merge conflict or a review comment. The owner made this the default (#259). It never merges.
 - Commits reference issues without closing keywords (`issue #N`).
 - The owner may merge a pull request from the GitHub UI at any time. Before pushing to a branch with an open PR, check that the PR is still open (`gh pr view N --json state`). If it was merged, push to a new branch and open a follow-up PR.
