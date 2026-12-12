@@ -311,6 +311,12 @@ describe("Kelpie's Confirm button on Telegram (ADR-0067 §3)", () => {
     ];
     const stub = agent("press-lines");
     await turn(stub, "m1", "mude o SOUL.md");
+    // The tap sends the code as the owner's message. Its digits cut it into "cn", "n" and "y", and
+    // "y" is a Spanish word: the notice came back in Spanish, or in English for a code holding
+    // "we" (#529). A random code did that about once in 25 runs; this one does it every time.
+    await runInDurableObject(stub, (_instance: ConversationAgent, state) => {
+      state.storage.sql.exec("UPDATE confirmations SET code = 'CN3N3Y'");
+    });
 
     expect(await stub.press(tap(buttonsOf(world)[0] ?? ""))).toEqual({ status: "accepted" });
     expect(world.edits.at(-1)?.text).toBe(

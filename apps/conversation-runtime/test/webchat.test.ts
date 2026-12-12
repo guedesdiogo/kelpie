@@ -147,6 +147,11 @@ describe("webchat sockets", () => {
         paused: false,
       }),
     );
+    // The mascot takes a call to the agent's host, slower on a busy runner (#529): wait for it, then
+    // give any other frame time to arrive.
+    await vi.waitFor(() =>
+      expect(chat.frames.map((frame) => frame.type)).toEqual(["history", "agent"]),
+    );
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(chat.frames.map((frame) => frame.type)).toEqual(["history", "agent"]);
   });

@@ -83,11 +83,14 @@ function scoresOf(text: string): Localized<number> {
   const scores: Localized<number> = { en: 0, "pt-BR": 0, es: 0 };
   // One spelling for each word: composed accents, and a straight apostrophe for a curly one.
   const plain = text.normalize("NFC").replace(/[\u2018\u2019]/gu, "'");
+  // Digits stay in their word, and a word with one is no language's: a code such as "CN3N3Y" would
+  // otherwise give "y", a Spanish word (#529).
   const words = plain
     .toLowerCase()
     .replace(/https?:\/\/\S+/giu, " ")
-    .match(/[\p{L}']+/gu);
+    .match(/[\p{L}\p{N}']+/gu);
   for (const word of words ?? []) {
+    if (/\p{N}/u.test(word)) continue;
     for (const locale of LOCALES) if (MARKERS[locale].has(word)) scores[locale] += 1;
   }
   for (const [letters, locale] of MARKER_LETTERS) {
