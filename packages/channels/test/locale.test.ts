@@ -81,4 +81,12 @@ describe("detectLocale", () => {
       expect(detectLocale(line), line).toBeNull();
     }
   });
+
+  it("reads no word in a code, even one its digits cut into a marker (#529)", () => {
+    // Letters between digits once counted as words: "y" is Spanish, "we" and "my" are English.
+    for (const code of ["CN3N3Y", "F33WE4", "RRJ7MY", "AN97RP", "Y3JMMF"]) {
+      expect(detectLocale(code), code).toBeNull();
+      expect(detectLocale([code, "mude o SOUL.md"]), code).toBe("pt-BR");
+    }
+  });
 });

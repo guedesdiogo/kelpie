@@ -27,7 +27,14 @@ import { withIdentity } from "./prompts.ts";
 
 // The fake clock starts a minute ahead, so a flush schedule never comes due on its own: tests call
 // flush() the way the schedule would, except the one that checks the schedule itself.
-const agent = (name: string) => env.CONVERSATION_AGENT.getByName(name);
+// A minute isn't the file's length, though: a schedule a test leaves armed comes due about 70 s
+// later, in whatever test runs then, through that test's ports (#529). So every conversation a test
+// opens is recorded, and afterEach cancels its schedules.
+const opened = new Set<string>();
+const agent = (name: string) => {
+  opened.add(name);
+  return env.CONVERSATION_AGENT.getByName(name);
+};
 const destination = { channel: "telegram", threadId: "chat-1" } as const;
 const owner = { userId: "u-owner", role: "owner", via: "test" } as const;
 
@@ -99,7 +106,10 @@ async function statuses(stub: ReturnType<typeof agent>) {
   return (await stub.outbox()).map((row) => row.status);
 }
 
-afterEach(() => {
+afterEach(async () => {
+  // Before the ports go: waking a conversation must not reach the real ones.
+  for (const name of opened) await disarm(env.CONVERSATION_AGENT.getByName(name));
+  opened.clear();
   replacePortsForTesting(undefined);
   vi.restoreAllMocks();
 });
