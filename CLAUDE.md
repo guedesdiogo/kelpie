@@ -50,6 +50,7 @@ At the start of every story, before writing its plan, check how these projects s
 The viability study is `docs/viability-study.md`; research notes go in `docs/research/` and architecture decisions in `docs/adr/`.
 
 - A pull request merges only when `CI passed` is green, its branch is up to date with `main`, and CodeQL found no new high-severity alert. `CI passed` covers lint, typecheck, the tests with each workspace's coverage thresholds, the Workers' bundles, the migration gate, workflow lint and dependency review (`docs/deploy.md`, `docs/testing.md`). A pull request runs only the gates its changes can affect, and the others show as skipped (ADR-0038).
+- The merge also needs the approved Review on the issue, and every conversation resolved. With the repo variable `PRUMO_AUTOMERGE` at `ligado`, the prumo gate does this merge itself (prumo D59). A session merges by hand the PR that touches a protected path or has `merge:manual`.
 - Every workspace keeps at least 80% statements, branches, functions and lines; CI fails under that (ADR-0030). Every new implementation, fix or change of behavior comes with tests that check it, in the workspace whose code it changes; a pull request without them says why in its Verification section.
 - A merge into `main` runs CI and deploys nothing. Production ships only from a published release `vX.Y.Z`, when the owner asks for it (ADR-0066, `docs/deploy.md`, "Releases"):
   - run `bun run --cwd tools/release release cut <patch|minor|major> --draft` and check the notes it shows;
