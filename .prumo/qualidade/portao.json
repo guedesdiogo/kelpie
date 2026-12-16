@@ -1,1 +1,1 @@
-{ "kanban": true, "protegidos": [] }
+{ "kanban": true, "protegidos": ["apps/**/migrations/**", "apps/*/wrangler.jsonc"] }
